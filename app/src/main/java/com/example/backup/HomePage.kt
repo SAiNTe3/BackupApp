@@ -74,7 +74,7 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 
-
+//首页
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun HomePage(
@@ -100,7 +100,7 @@ fun HomePage(
 
     val gridState = rememberLazyGridState()
     var sortOrder by remember { mutableIntStateOf(settings.sortOrder) }
-    // 3. 数据加载
+    //数据加载
     LaunchedEffect(permissionState.status.isGranted && imageUris.isEmpty()) {
         if (permissionState.status.isGranted) {
             if(imageUris.isEmpty()){
@@ -120,16 +120,17 @@ fun HomePage(
                         )
                         uris.add(contentUri.toString())
                     }
-                }
+                }//.use安全调用，自动关闭
                 imageUris = uris
             }
         } else {
-            // 如果权限没被授予，则请求权限
+            //如果权限没被授予，则请求权限
             permissionState.launchPermissionRequest()
         }
     }
 
-    // 4. 定义事件处理器
+    //定义事件处理器
+    //点击选中图片项
     val onItemClick: (String) -> Unit = { uri ->
         if (inSelectionMode) {
             selectedImageUris = if (uri in selectedImageUris) {
@@ -141,21 +142,21 @@ fun HomePage(
             viewingImageUri = uri
         }
     }
-
+    //长按图片
     val onItemLongClick: (String) -> Unit = { uri ->
         if (!inSelectionMode) {
             selectedImageUris = selectedImageUris + uri
         }
     }
-
+    //取消备份
     val onCancelSelection: () -> Unit = {
         selectedImageUris = emptySet()
     }
-
+    //关闭PhotoViewer
     val onClosePhotoViewer: ()->Unit={
         viewingImageUri=null
     }
-
+    //(左右滑动时)改变图片uri以更换图片
     val onChangeUri: (action: String) -> Unit = { action ->
         val currentIndex = imageUris.indexOf(viewingImageUri)
 
@@ -168,7 +169,7 @@ fun HomePage(
             viewingImageUri = newUri
         }
     }
-
+    //若viewingImageUri不为空则显示该图片的PhotoViewer
     if(viewingImageUri!=null){
         PhotoViewer(
             modifier=modifier,

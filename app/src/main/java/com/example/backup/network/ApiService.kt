@@ -74,17 +74,27 @@ interface ApiService{
         @Part("hash") hash: RequestBody
     ): Photo
 
-    @GET("/")
+    @GET("ping")
     suspend fun ping()
 }
 class RetrofitClient(
     private val BASE_URL:String
 ){
     val retrofit: Retrofit by lazy {
-        Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
+        try {
+            Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+        } catch (e: Exception) {
+            // 如果出错，使用一个安全的默认 URL，保证 App 能启动进入 UI
+            // 或者记录错误状态，在 UI 上提示用户“配置错误”
+            Retrofit.Builder()
+                .baseUrl("http://localhost/")
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+        }
+
     }
     val apiService: ApiService by lazy {
         retrofit.create(ApiService::class.java)

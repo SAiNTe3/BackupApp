@@ -35,6 +35,11 @@ import com.example.backup.network.UiState
 @Composable
 fun CloudPage(modifier: Modifier = Modifier, viewModel: MyViewModel) {
     val result by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        viewModel.loadContent()
+        Toast.makeText(context, "成功连接服务器，服务器当前共存储${(result as UiState.Success).photos.size}张图片", Toast.LENGTH_SHORT).show()
+    }
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -49,10 +54,7 @@ fun CloudPage(modifier: Modifier = Modifier, viewModel: MyViewModel) {
 
 @Composable
 fun SuccessScreen(result: List<Photo>) {
-    val context = LocalContext.current
-    LaunchedEffect(Unit) {
-        Toast.makeText(context, "成功连接服务器，当前服务器共存储${result.size}张图片", Toast.LENGTH_SHORT).show()
-    }
+
     LazyColumn(modifier = Modifier
         .padding(12.dp)
         .fillMaxSize()) {
